@@ -1,52 +1,39 @@
 class Solution {
   public:
-    vector<int> parent, rank;
+    int primMST(vector<vector<vector<int>>> &adj) {
+        // code here
+        int V = adj.size();
+                vector<bool> inMST(V, false);
 
-    int find(int v) {
-        if (parent[v] == v)
-            return v;
-        return parent[v] = find(parent[v]);
-    }
+                // Min-heap storing pairs of {edge_weight, vertex}
+                priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
 
-    void Union(int u, int v) {
-        u = find(u);
-        v = find(v);
+                // Start from vertex 0 with weight 0
+                pq.push({0, 0});
+                int mstWeight = 0;
 
-        if (u == v) return;
+                while (!pq.empty()) {
+                    int wt = pq.top().first;
+                    int u = pq.top().second;
+                    pq.pop();
 
-        if (rank[u] < rank[v])
-            parent[u] = v;
-        else if (rank[v] < rank[u])
-            parent[v] = u;
-        else {
-            parent[v] = u;
-            rank[u]++;
-        }
-    }
+                    // Skip if vertex is already included in the MST
+                    if (inMST[u]) continue;
 
-    int spanningTree(int V, vector<vector<int>>& edges) {
-        parent.resize(V);
-        rank.assign(V, 0);
+                    // Include vertex in MST and add edge weight
+                    inMST[u] = true;
+                    mstWeight += wt;
 
-        for (int i = 0; i < V; i++)
-            parent[i] = i;
+                    // Push all unvisited adjacent vertices into the min-heap
+                    for (const auto &edge : adj[u]) {
+                        int v = edge[0];
+                        int edgeWt = edge[1];
+                        if (!inMST[v]) {
+                            pq.push({edgeWt, v});
+                        }
+                    }
+                }
 
-        // Sort edges by weight
-        sort(edges.begin(), edges.end(),
-             [](vector<int>& a, vector<int>& b) {
-                 return a[2] < b[2];
-             });
-
-        int mstWeight = 0;
-
-        for (auto &e : edges) {
-            int u = e[0], v = e[1], w = e[2];
-            if (find(u) != find(v)) {
-                Union(u, v);
-                mstWeight += w;
-            }
-        }
-
-        return mstWeight;
+                return mstWeight;
     }
 };
