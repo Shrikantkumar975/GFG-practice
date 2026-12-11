@@ -28,23 +28,18 @@ class Solution {
         }
         return {farthest_node, max_dist};
     }
-
-    int diameter(int V, vector<vector<int>>& edges) {
+    
+    int diameter(vector<vector<int>>& adj) {
+        int V = adj.size();
+        
         if (V == 0) {
             return 0;
         }
         if (V == 1) {
             return 0;
         }
-
-        vector<vector<int>> adj(V);
-        for (const auto& edge : edges) {
-            adj[edge[0]].push_back(edge[1]);
-            adj[edge[1]].push_back(edge[0]);
-        }
-
-        // Step 1: Find one endpoint of the diameter
-        pair<int, int> result1 = bfs(0, V, adj);
+        
+         pair<int, int> result1 = bfs(0, V, adj);
         int farthest_node_from_arbitrary = result1.first;
 
         // Step 2: Find the other endpoint and the diameter
@@ -54,3 +49,4 @@ class Solution {
         return diameter_value;
     }
 };
+
